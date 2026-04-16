@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SparkFlow - Encuentra tu vibe</title>
+    <style>
+        :root {
+            --primary: #ff5a60;
+            --secondary: #8e44ad;
+            --bg: #f5f7fa;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; overflow: hidden; }
+        
+        #app-container { width: 350px; height: 600px; background: white; border-radius: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); position: relative; overflow: hidden; display: flex; flex-direction: column; }
+        
+        /* Header */
+        header { padding: 20px; text-align: center; border-bottom: 1px solid #eee; }
+        header h1 { color: var(--primary); margin: 0; font-size: 24px; }
+
+        /* Card Stack */
+        #card-container { flex-grow: 1; position: relative; margin: 20px; }
+        .card { width: 100%; height: 100%; position: absolute; border-radius: 20px; background-size: cover; background-position: center; color: white; display: flex; flex-direction: column; justify-content: flex-end; transition: transform 0.5s ease, opacity 0.5s ease; box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        .card-info { background: linear-gradient(transparent, rgba(0,0,0,0.8)); padding: 20px; border-radius: 0 0 20px 20px; }
+        .card-info h2 { margin: 0; font-size: 22px; }
+        .tags { display: flex; gap: 5px; margin-top: 10px; }
+        .tag { background: rgba(255,255,255,0.2); padding: 5px 10px; border-radius: 15px; font-size: 12px; }
+
+        /* Buttons */
+        .controls { display: flex; justify-content: space-around; padding: 20px; }
+        button { width: 60px; height: 60px; border-radius: 50%; border: none; cursor: pointer; font-size: 24px; transition: transform 0.2s; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .dislike { background: white; color: #ff3b30; }
+        .like { background: var(--primary); color: white; }
+        button:active { transform: scale(0.9); }
+
+        /* Match Overlay */
+        #match-popup { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); color: white; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 100; text-align: center; }
+        #match-popup h2 { font-size: 40px; color: var(--primary); margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <header><h1>SparkFlow</h1></header>
+    
+    <div id="card-container">
+        <!-- Las cartas se generan aquí con JS -->
+    </div>
+
+    <div class="controls">
+        <button class="dislike" onclick="swipe('left')">✕</button>
+        <button class="like" onclick="swipe('right')">❤</button>
+    </div>
+
+    <div id="match-popup">
+        <h2>¡Es un Match!</h2>
+        <p id="match-text">A alguien también le gustas.</p>
+        <button onclick="closeMatch()" style="background: white; color: black; font-size: 16px; border-radius: 10px; width: auto; padding: 10px 20px;">Seguir buscando</button>
+    </div>
+</div>
+
+<script>
+    const perfiles = [
+        { nombre: "Sofía, 24", tags: ["Café", "Yoga"], img: "https://unsplash.com" },
+        { nombre: "Mateo, 27", tags: ["Viajes", "Rock"], img: "https://unsplash.com" },
+        { nombre: "Elena, 22", tags: ["Arte", "Gatos"], img: "https://unsplash.com" }
+    ];
+
+    let currentIdx = 0;
+
+    function renderCards() {
+        const container = document.getElementById('card-container');
+        container.innerHTML = '';
+        perfiles.forEach((p, i) => {
+            if (i < currentIdx) return;
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.style.backgroundImage = `url('${p.img}')`;
+            card.style.zIndex = perfiles.length - i;
+            card.innerHTML = `
+                <div class="card-info">
+                    <h2>${p.nombre}</h2>
+                    <div class="tags">${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function swipe(dir) {
+        const cards = document.querySelectorAll('.card');
+        if (cards.length === 0) return;
+
+        const topCard = cards[0];
+        if (dir === 'right') {
+            topCard.style.transform = 'translateX(200%) rotate(20deg)';
+            if (Math.random() > 0.5) showMatch(); // Simulación de match aleatorio
+        } else {
+            topCard.style.transform = 'translateX(-200%) rotate(-20deg)';
+        }
+        topCard.style.opacity = '0';
+
+        setTimeout(() => {
+            currentIdx++;
+            renderCards();
+            if (currentIdx >= perfiles.length) {
+                document.getElementById('card-container').innerHTML = "<p style='text-align:center; margin-top:50%;'>No hay más personas cerca de ti.</p>";
+            }
+        }, 300);
+    }
+
+    function showMatch() {
+        document.getElementById('match-popup').style.display = 'flex';
+    }
+
+    function closeMatch() {
+        document.getElementById('match-popup').style.display = 'none';
+    }
+
+    renderCards();
+</script>
+
+</body>
+</html>
